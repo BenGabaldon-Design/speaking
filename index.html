@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tap to talk</title>
-<meta name="claude:search" content="A tap-to-talk communication board for a tablet. Large word tiles build a sentence at the top of the screen, which can be edited with a cursor and spoken aloud. Has quick Yes, No and Help buttons, pain words, tracheotomy care words, body parts, ready phrases and a letter board. Also known as an AAC board or speech board.">
+<meta name="claude:search" content="A tap-to-talk communication board for a tablet. Large word tiles build a sentence at the top of the screen, which can be edited with a cursor and spoken aloud. Has quick Yes and No buttons, pain words, body parts, ready phrases and a letter board. Also known as an AAC board or speech board.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Talk">
@@ -29,7 +29,7 @@ button:disabled{opacity:.35}
 #edit{flex:none;display:grid;grid-template-columns:1fr 1fr 1.7fr 1.7fr 3fr;gap:10px}
 #speak{background:var(--say);color:#fff;font-size:1.25em}
 #edit svg{width:34px;height:34px;display:block;margin:auto}
-#quick{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#quick{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #quick button{color:#fff;min-height:66px}
 </style>
 <div id="sent" role="textbox" aria-label="Your sentence" aria-live="polite"></div>
@@ -39,19 +39,17 @@ button:disabled{opacity:.35}
 <button id="del">Delete word</button><button id="clear">Clear</button><button id="speak">Speak</button></div>
 <div id="quick" aria-label="Quick answers"></div>
 <style>
-#grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:10px}
-#grid button{min-height:74px;padding:4px;line-height:1.08;font-size:clamp(18px,calc(3.6vmin*var(--z,1)),44px);overflow-wrap:break-word}
-#grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}#grid.abc{grid-template-columns:repeat(20,minmax(0,1fr));column-gap:6px}#grid.abc button{font-size:34px}#grid.abc .start{font-size:22px}#grid.abc [aria-label]{font-size:56px;line-height:.5;padding-bottom:26px}
-#grid small{display:block;font-size:.72em;font-weight:400;margin-top:4px}
-#grid.seven{grid-template-columns:repeat(5,minmax(0,1fr))}
-#grid.seven button{font-size:clamp(17px,calc(3.3vmin*var(--z,1)),44px)}
-#grid p{grid-column:1/-1;margin:auto;font-weight:400;text-align:center}
-@media(orientation:landscape){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}#grid.wide{grid-template-columns:repeat(3,minmax(0,1fr))}#grid.seven{grid-template-columns:repeat(7,minmax(0,1fr))}#sent{height:20vh}}
+#grid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(var(--c,5),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
+#grid button{min-height:0;padding:2px 4px;line-height:1.08;font-size:var(--f,24px);overflow:hidden}
+#grid.abc{--c:20;column-gap:6px}#grid.abc .start{font-size:calc(var(--f)*.7)}#grid.abc [aria-label]{font-size:calc(var(--f)*1.7);line-height:.4;padding-bottom:.45em}
+#grid small{display:block;font-size:.72em;font-weight:400;margin-top:2px}
+@media(orientation:landscape){#sent{height:20vh}}
 .start{background:var(--start)}.need{background:var(--need)}.feel{background:var(--feel)}.body{background:var(--body)}.ppl{background:var(--ppl)}
-#tabs{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-#tabs button{font-size:clamp(14px,2.3vmin,21px);padding:4px 2px}
+#tabs{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#tabs button{font-size:clamp(15px,2.8vmin,24px);padding:4px 2px}
 #tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media(max-width:600px){body{font-size:16px}#grid.abc{column-gap:2px}#grid.abc button{font-size:20px;padding:0;min-height:56px}#grid.abc .start{font-size:15px}#grid:not(.abc,.wide){grid-template-columns:repeat(3,minmax(0,1fr))}#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#quick{grid-template-columns:repeat(3,minmax(0,1fr))}#tabs button,#quick button{min-height:46px}#edit,#quick{gap:6px}}
+#edit button,#quick button,#tabs button{min-height:clamp(44px,7.5vh,66px)}
+@media(max-width:600px){body{font-size:16px;gap:6px}#grid{gap:5px}#grid.abc{column-gap:2px}#quick{grid-template-columns:repeat(3,minmax(0,1fr))}#edit,#quick,#tabs{gap:5px}}
 </style>
 <div id="grid"></div><div id="tabs"></div>
 <style>
@@ -66,7 +64,7 @@ button:disabled{opacity:.35}
 <h2>Add names and words</h2><p>These appear under People. Add family names, his doctor, pets, favorite foods. A short phrase works too.</p>
 <form class="row" id="add"><input id="nw" aria-label="New word or name" placeholder="Name or word" autocomplete="off" maxlength="60"><button>Add</button></form>
 <p id="hint">Tap a word below to remove it.</p><div class="row" id="mine"></div>
-<h2>Word size</h2><div class="row" id="size"></div>
+<h2>Word size</h2><p>Words grow only as far as they fit, so nothing scrolls.</p><div class="row" id="size"></div>
 <h2>Voice</h2><p>Tap a voice to hear it. The last one you tap is the one it will use.</p><div class="row" id="voice"></div>
 <h2>Voice pitch</h2><div class="row" id="pitch"></div>
 <h2>Voice speed</h2><div class="row" id="rate"></div>
@@ -78,17 +76,16 @@ const $=i=>document.getElementById(i),
 get=(k,d)=>{try{return JSON.parse(localStorage.getItem('talk-'+k))??d}catch{return d}},
 put=(k,v)=>{try{localStorage.setItem('talk-'+k,JSON.stringify(v))}catch{}},
 cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const Q=[['Yes','#14713a'],['No','#b3201b'],["I don't know",'#4a4a4a'],['I need suction','#0b5c8a'],["I can't breathe",'#8a1278'],['Help me now','#b84300']];
+const Q=[['Yes','#14713a'],['No','#b3201b'],["I don't know",'#4a4a4a'],['I need suction','#0b5c8a'],["I can't breathe",'#8a1278']];
+// Keep each tab to about 20 buttons so they stay large on a small iPad.
 // Each group is [colour, words]. Edit these lists to change the board. 'Name|note' shows the note in parentheses but adds only the name.
 const T={
-Words:[['start',['I need to','I am feeling','May I have','Can you get','I have','trouble with']],['feel',['pain','hungry','thirsty','weak','tired','good']],['body',['in my','head','mouth','tongue','throat','breathing','arms','hands','legs']],['need',['use the bathroom','help','water']]],
-Needs:[['start',['I need to','May I have','Can you get','I want','please','not']],['need',['use the bathroom','sit up','lie down','turn over','sleep','get up','water','ice chips','food','medicine','a blanket','a pillow','my glasses','my phone','a tissue','the light on','the light off','it quiet']]],
-Body:[['start',['I am feeling','I have','trouble with','I cannot move','I cannot feel','pain 0⁠–⁠10']],['feel',['pain','sharp pain','aching','burning','pressure','numb','tingling','dizzy','nausea','hot','cold']],['body',['in my','left','right','head','face','eyes','ears','mouth','tongue','throat','neck','chest','stomach','back','arm','hand','leg','foot']]],
-Trach:[['start',['I need','there is','I have','please check','trouble with','it is']],['body',['the tube','the ties','my neck','my throat','mucus','breathing','swallowing','coughing']],['feel',['choking','pain','pressure','dry','itchy','bleeding','too tight','too loose','leaking','blocked']],['need',['suction','humidity','to sit up','my mouth cleaned','pain medicine','a pen and paper']]],
-People:[['start',['Can you get','Can you call','I want to see','Where is','Thank you','I love you']],['ppl',['Bonnie|my wife','Ben|my son','my family','the nurse','the doctor']]],
-Phrases:[['start',['I understand you','I do not understand','Please ask yes or no questions','Please speak slowly','Please say that again','Give me a minute','What is happening?','What did the doctor say?','When is my procedure?','How long will it take?','Please tell me what you are doing','Please stay with me','I want to be alone','I am okay','Thank you']]],
+Phrases:[['start',['I understand you','I do not understand','Please ask yes or no questions','Please speak slowly','Please say that again','Give me a minute','What is happening?','What did the doctor say?','Please tell me what you are doing','Please stay with me','I want to be alone','I am okay']]],
+Needs:[['start',['I need to','May I have','Can you get','I am feeling']],['need',['use the bathroom','sit up','lie down','sleep','medicine','a blanket','my glasses','my phone']],['feel',['tired','weak','hot','cold','good']],['need',['my mouth is dry','my feeding tube hurts','I feel too full']]],
+Body:[['start',['I am feeling','pain 0⁠–⁠10']],['feel',['pain','numb','dizzy','nausea']],['body',['in my','left','right','head','mouth','tongue','throat','chest','stomach','back','arm','hand','leg','foot']]],
+People:[['start',['Can you call','I want to see','Where is','Thank you','I love you']],['ppl',['Bonnie|my wife','Ben|my son','my family','the nurse','the doctor']]],
 ABC:[]};
-let words=get('words',[]),cur=Math.min(get('cur',words.length),words.length),last=null,tab='Words',mine=get('mine',[]),said=get('said',[]),opt=get('opt',{z:1,r:.9,e:false}),busy=0,scale=false,lastTap={},flash=null;
+let words=get('words',[]),cur=Math.min(get('cur',words.length),words.length),last=null,tab='Phrases',mine=get('mine',[]),opt=get('opt',{z:1,r:.9,e:false}),busy=0,scale=false,lastTap={},flash=null;
 const text=()=>cap(words.map(w=>w.t).join(' '));
 const NOVELTY=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy)\b/i;
 function voices(){
@@ -120,8 +117,16 @@ function add(t){words.splice(cur++,0,{t});last=null;draw();if(opt.e===true)say(t
 function letter(l){const w=words[cur-1];if(w&&w.k)w.t+=l;else words.splice(cur++,0,{t:l,k:1});last=null;draw()}
 // Top-row message: stays up until the next tap. Speak says it aloud.
 function show(t,col,quiet){draw();const b=$('sent');b.className='now';b.style.background=col;b.textContent=t;b.style.fontSize=Math.min(90,innerWidth/9)+'px';flash=[t,col];$('speak').disabled=$('clear').disabled=false;$('clear').textContent='Clear';if(!quiet&&opt.e)say(t)}
-function grid(){
- const g=$('grid');g.textContent='';g.scrollTop=0;g.className=tab==='Phrases'?'wide':tab==='ABC'?'abc':tab==='Body'&&!scale?'seven':'';
+// Sizes the words as large as they can be with every button on one screen, so nothing ever scrolls.
+function fit(){
+ const g=$('grid'),b=[...g.children],land=innerWidth>innerHeight,small=innerWidth<600;
+ if(tab==='ABC')g.style.removeProperty('--c');else g.style.setProperty('--c',tab==='Phrases'?(land?3:2):small?3:(land?5:4)+(b.length>20?1:0));
+ const over=()=>b.some(x=>x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1);
+ let f=Math.min(56,Math.min(innerWidth,innerHeight)*.044*opt.z);
+ g.style.setProperty('--f',f+'px');while(f>12&&over())g.style.setProperty('--f',(f-=1)+'px')}
+function grid(){build();fit()}
+function build(){
+ const g=$('grid');g.textContent='';g.scrollTop=0;g.className=tab==='ABC'?'abc':'';
  const mk=(t,c,f)=>{const b=document.createElement('button');b.className=c;const[w,note]=t.split('|');b.textContent=cap(w);if(note){const m=document.createElement('small');m.textContent='('+note+')';b.append(m)}b.onclick=()=>{const n=Date.now();if(lastTap.t===t&&n-lastTap.n<(tab==='ABC'?160:350))return;lastTap={t,n};f(w)};g.append(b);return b};
  if(tab==='ABC'){
   // Keyboard layout on a 20-column grid: each key is 2 wide, rows are offset like a real keyboard.
@@ -131,13 +136,12 @@ function grid(){
   mk('erase','start',()=>{const w=words[cur-1];if(!w)return;if(w.k&&w.t.length>1)w.t=w.t.slice(0,-1);else{words.splice(cur-1,1);cur--}draw()}).style.gridArea='4/18/auto/span 3';return}
  if(tab==='Body'&&scale){const back=f=>t=>{if(f)f(t);scale=false;grid()};for(let n=0;n<11;n++)mk(''+n,'feel',back(t=>add('my pain is '+t+' out of 10')));mk('my pain is better','start',back(add));mk('my pain is worse','start',back(add));mk('go back','need',back());return}
  T[tab].forEach(([c,l])=>l.forEach(t=>mk(t,c,t==='pain 0⁠–⁠10'?()=>{scale=true;grid()}:add)));
- if(tab==='People')mine.forEach(t=>mk(t,'ppl',add));
- if(tab==='Phrases')said.forEach(t=>mk(t,'need',add))}
+ if(tab==='People')mine.forEach(t=>mk(t,'ppl',add));}
 function tabs(){$('tabs').textContent='';[...Object.keys(T),'Setup'].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n===tab);b.onclick=()=>{if(n==='Setup'){setup();$('set').hidden=false;return}const w=words[cur-1];if(w)delete w.k;scale=false;tab=n;tabs();grid()};$('tabs').append(b)})}
 function setup(){
  $('mine').textContent='';$('hint').hidden=!mine.length;
  mine.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t+'  ×';b.setAttribute('aria-label','Remove '+t);b.onclick=()=>{mine.splice(i,1);put('mine',mine);setup();grid()};$('mine').append(b)});
- const pick=(id,k,o)=>{$(id).textContent='';o.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',opt[k]===v);b.onclick=()=>{opt[k]=v;put('opt',opt);setup();$('grid').style.setProperty('--z',opt.z);if('vrp'.includes(k))say('Hello. I need some help, please.')};$(id).append(b)})};
+ const pick=(id,k,o)=>{$(id).textContent='';o.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',opt[k]===v);b.onclick=()=>{opt[k]=v;put('opt',opt);setup();fit();if('vrp'.includes(k))say('Hello. I need some help, please.')};$(id).append(b)})};
  if(!opt.p)opt.p=1;if(!opt.v)opt.v='';
  const vs=voices(),place={US:'',GB:' (British)',AU:' (Australian)',IN:' (Indian)',IE:' (Irish)',ZA:' (South African)'};
  if(opt.v&&vs.length&&!vs.some(v=>vid(v)===opt.v))opt.v='';
@@ -150,14 +154,14 @@ $('left').onclick=()=>{if(flash)return draw();if(cur)cur--;words.forEach(w=>dele
 $('right').onclick=()=>{if(flash)return draw();if(cur<words.length)cur++;words.forEach(w=>delete w.k);draw()};
 $('del').onclick=()=>{if(flash)return draw();if(cur)words.splice(--cur,1);draw()};
 $('clear').onclick=()=>{if(Date.now()-busy<900)return;busy=Date.now();if(flash)return draw();if(words.length){last=words;words=[];cur=0}else if(last){words=last;last=null;cur=words.length}draw()};
-$('speak').onclick=()=>{if(flash)return say(flash[0]);const t=text();if(!t)return;draw();say(t);if(!T.Phrases[0][1].includes(t)){said=[t,...said.filter(x=>x!==t)].slice(0,12);put('said',said);if(tab==='Phrases')grid()}};
+$('speak').onclick=()=>{if(flash)return say(flash[0]);const t=text();if(!t)return;draw();say(t);};
 $('nw').value=get('draft','');$('nw').oninput=e=>put('draft',e.target.value);
 $('add').onsubmit=e=>{e.preventDefault();const v=$('nw').value.trim();if(!v)return;if(!mine.includes(v))mine.push(v);put('mine',mine);$('nw').value='';put('draft','');setup();grid()};
 $('done').onclick=()=>{$('set').hidden=true};
-addEventListener('resize',()=>flash?show(...flash,true):draw());
+addEventListener('resize',()=>{flash?show(...flash,true):draw();fit()});
 // The iPad can report its voices late, so refresh the list when they arrive.
 try{speechSynthesis.getVoices();speechSynthesis.addEventListener?.('voiceschanged',()=>{if(!$('set').hidden)setup()})}catch{}
 for(const ms of[300,1500])setTimeout(()=>{if(!$('set').hidden)setup()},ms);
-$('grid').style.setProperty('--z',opt.z);tabs();grid();draw();document.fonts?.ready.then(()=>{if(!flash)draw()});
+tabs();grid();draw();document.fonts?.ready.then(()=>{if(!flash)draw();fit()});
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 }</script></body></html>
